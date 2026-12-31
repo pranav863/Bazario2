@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/progress_provider.dart';
 import '../theme/app_theme.dart';
 
 class QuizQuestion {
@@ -386,7 +388,14 @@ class _QuizScreenState extends State<QuizScreen> {
                   const Spacer(),
                   if (isLast)
                     ElevatedButton.icon(
-                      onPressed: () => setState(() => _submitted = true),
+                      onPressed: () {
+                        context.read<ProgressProvider>().recordQuizScore(
+                              widget.title,
+                              _score,
+                              _questions.length,
+                            );
+                        setState(() => _submitted = true);
+                      },
                       icon: const Icon(Icons.done_all_rounded),
                       label: const Text('Submit Quiz'),
                     )

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/constants.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
+import 'providers/progress_provider.dart';
 import 'providers/saved_provider.dart';
 import 'screens/activities_screen.dart';
 import 'screens/explore_screen.dart';
@@ -137,6 +138,7 @@ class _BazarioAppState extends State<BazarioApp> {
       providers: [
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => SavedProvider()..load()),
+        ChangeNotifierProvider(create: (_) => ProgressProvider()..load()),
         ChangeNotifierProvider.value(value: _authProvider),
       ],
       child: MaterialApp(

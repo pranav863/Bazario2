@@ -16,3 +16,8 @@ git_push_
 alow_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]allow_users_to_save_and_remove_favourate_mau[BACKSPACE]rkets_,_historic_facts_and_learning_materials_
 git_add_.[BACKSPACE]
 [UP]
+git_commit_-m_[LSHIFT]''[LEFT]create__[BACKSPACE]a_saved_conect[BACKSPACE][BACKSPACE][BACKSPACE]tent_screen
+[UP][UP]
+git_commit_-m_[LSHIFT]''[LEFT]in[BACKSPACE]mplement_favourate_content
+git_push
+track_completed_activities_,_quize_scores_total_points_[BACKSPACE]git_add_.

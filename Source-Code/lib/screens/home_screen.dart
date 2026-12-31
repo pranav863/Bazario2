@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/constants.dart';
 import '../providers/auth_provider.dart';
+import '../providers/progress_provider.dart';
 import '../theme/app_theme.dart';
 import 'quiz_screen.dart';
 
@@ -121,6 +122,7 @@ class HomeScreen extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final accentGold = isDark ? HeritageColors.darkGold : HeritageColors.gold;
     final userName = context.watch<AuthProvider>().currentUser?.name ?? 'Explorer';
+    final progress = context.watch<ProgressProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -193,31 +195,47 @@ class HomeScreen extends StatelessWidget {
                       Text('Your Progress', style: theme.textTheme.titleMedium),
                       const Spacer(),
                       Chip(
-                        label: const Text('Level 2'),
+                        label: Text('Level ${progress.level}'),
                         side: BorderSide(color: accentGold),
                         visualDensity: VisualDensity.compact,
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: 0.42,
-                      minHeight: 10,
-                      backgroundColor: accentGold.withValues(alpha: 0.2),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        theme.colorScheme.primary,
-                      ),
-                    ),
+                  _ProgressBarRow(
+                    label: 'Overall Learning',
+                    value: progress.overallProgress,
+                    trailing: '${(progress.overallProgress * 100).round()}%',
+                    color: theme.colorScheme.primary,
+                    trackColor: accentGold.withValues(alpha: 0.2),
+                  ),
+                  const SizedBox(height: 10),
+                  _ProgressBarRow(
+                    label: 'Activities Completed',
+                    value: progress.activitiesProgress,
+                    trailing:
+                        '${progress.completedCount} / ${ProgressProvider.totalActivitiesTarget}',
+                    color: accentGold,
+                    trackColor: accentGold.withValues(alpha: 0.2),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _ProgressStat(label: 'Stories', value: '3 / 8'),
-                      _ProgressStat(label: 'Quizzes', value: '1 / 4'),
-                      _ProgressStat(label: 'Points', value: '240 XP'),
+                      _ProgressStat(
+                        label: 'Activities',
+                        value:
+                            '${progress.completedCount} / ${ProgressProvider.totalActivitiesTarget}',
+                      ),
+                      _ProgressStat(
+                        label: 'Quizzes',
+                        value:
+                            '${progress.quizzesCompleted} / ${ProgressProvider.totalQuizzesTarget}',
+                      ),
+                      _ProgressStat(
+                        label: 'Total Points',
+                        value: '${progress.totalPoints} XP',
+                      ),
                     ],
                   ),
                 ],
@@ -365,6 +383,54 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ProgressBarRow extends StatelessWidget {
+  const _ProgressBarRow({
+    required this.label,
+    required this.value,
+    required this.trailing,
+    required this.color,
+    required this.trackColor,
+  });
+
+  final String label;
+  final double value;
+  final String trailing;
+  final Color color;
+  final Color trackColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(label, style: theme.textTheme.bodySmall),
+            const Spacer(),
+            Text(
+              trailing,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: value,
+            minHeight: 9,
+            backgroundColor: trackColor,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+          ),
+        ),
+      ],
     );
   }
 }
