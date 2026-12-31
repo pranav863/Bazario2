@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants.dart';
+import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'screens/cart_screen.dart';
 import 'screens/categories_screen.dart';
@@ -23,8 +24,48 @@ class BazarioApp extends StatefulWidget {
 
 class _BazarioAppState extends State<BazarioApp> {
   final ThemeMode _themeMode = ThemeMode.system;
+  late final AuthProvider _authProvider;
   _AppStage _stage = _AppStage.splash;
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _authProvider = AuthProvider()..init();
+  }
+
+  void _onSplashFinished() {
+    if (_authProvider.isAuthenticated) {
+      setState(() => _stage = _AppStage.main);
+    } else if (_authProvider.onboardingDone) {
+      setState(() => _stage = _AppStage.login);
+    } else {
+      setState(() => _stage = _AppStage.onboarding);
+    }
+  }
+
+  Future<void> _onOnboardingFinished() async {
+    await _authProvider.completeOnboarding();
+    if (mounted) {
+      setState(() => _stage = _AppStage.login);
+    }
+  }
+
+  Future<void> _onLogout() async {
+    await _authProvider.logout();
+    if (mounted) {
+      setState(() {
+        _selectedIndex = 0;
+        _stage = _AppStage.login;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _authProvider.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +73,7 @@ class _BazarioAppState extends State<BazarioApp> {
       HomeScreen(onExploreCategories: () => setState(() => _selectedIndex = 1)),
       const CategoriesScreen(),
       const CartScreen(),
-      const ProfileScreen(),
+      ProfileScreen(onLogout: _onLogout),
     ];
 
     final mainShell = Scaffold(
@@ -68,11 +109,11 @@ class _BazarioAppState extends State<BazarioApp> {
     final Widget currentScreen = switch (_stage) {
       _AppStage.splash => SplashScreen(
           key: const ValueKey('splash'),
-          onFinished: () => setState(() => _stage = _AppStage.onboarding),
+          onFinished: _onSplashFinished,
         ),
       _AppStage.onboarding => OnboardingScreen(
           key: const ValueKey('onboarding'),
-          onFinished: () => setState(() => _stage = _AppStage.login),
+          onFinished: _onOnboardingFinished,
         ),
       _AppStage.login => LoginScreen(
           key: const ValueKey('login'),
@@ -84,8 +125,11 @@ class _BazarioAppState extends State<BazarioApp> {
         ),
     };
 
-    return ChangeNotifierProvider(
-      create: (_) => CartProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CartProvider()),
+        ChangeNotifierProvider.value(value: _authProvider),
+      ],
       child: MaterialApp(
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
