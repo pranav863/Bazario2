@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../models/historic_market.dart';
+import '../providers/saved_provider.dart';
 import '../theme/app_theme.dart';
 
 class MarketDetailScreen extends StatelessWidget {
@@ -13,9 +15,44 @@ class MarketDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accentGold = isDark ? HeritageColors.darkGold : HeritageColors.gold;
+    final savedProvider = context.watch<SavedProvider>();
+    final marketId = 'market:${market.name}';
+    final isMarketSaved = savedProvider.isSaved(marketId);
 
     return Scaffold(
-      appBar: AppBar(title: Text(market.name)),
+      appBar: AppBar(
+        title: Text(market.name),
+        actions: [
+          IconButton(
+            tooltip: isMarketSaved ? 'Remove favorite market' : 'Save market',
+            icon: Icon(
+              isMarketSaved
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_border_rounded,
+              color: accentGold,
+            ),
+            onPressed: () {
+              savedProvider.toggle(
+                SavedItem(
+                  id: marketId,
+                  type: 'Market',
+                  title: market.name,
+                  subtitle: '${market.location} • ${market.era}',
+                ),
+              );
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isMarketSaved
+                        ? 'Removed "${market.name}" from Saved'
+                        : 'Saved "${market.name}"',
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
@@ -216,28 +253,47 @@ class MarketDetailScreen extends StatelessWidget {
             icon: Icons.lightbulb_outline_rounded,
             accentGold: accentGold,
             child: Column(
-              children: market.interestingFacts
-                  .map(
-                    (fact) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.star_rounded, size: 18, color: accentGold),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              fact,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                height: 1.45,
-                              ),
-                            ),
+              children: market.interestingFacts.map((fact) {
+                final factId = 'fact:${market.name}:$fact';
+                final isFactSaved = savedProvider.isSaved(factId);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.star_rounded, size: 18, color: accentGold),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          fact,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1.45,
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  )
-                  .toList(),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: isFactSaved ? 'Remove fact' : 'Save fact',
+                        icon: Icon(
+                          isFactSaved
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          size: 20,
+                          color: accentGold,
+                        ),
+                        onPressed: () => savedProvider.toggle(
+                          SavedItem(
+                            id: factId,
+                            type: 'Historic Fact',
+                            title: fact,
+                            subtitle: market.name,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
             ),
           ),
         ],

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../data/heritage_content.dart';
+import '../providers/saved_provider.dart';
 import '../theme/app_theme.dart';
 import 'interactive_activities_screen.dart';
 
@@ -19,6 +21,7 @@ class ActivitiesScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accentGold = isDark ? HeritageColors.darkGold : HeritageColors.gold;
+    final savedProvider = context.watch<SavedProvider>();
 
     showModalBottomSheet<void>(
       context: context,
@@ -92,6 +95,7 @@ class ActivitiesScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accentGold = isDark ? HeritageColors.darkGold : HeritageColors.gold;
+    final savedProvider = context.watch<SavedProvider>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Activities & Learning')),
@@ -156,10 +160,24 @@ class ActivitiesScreen extends StatelessWidget {
                     ),
                   ),
                   isThreeLine: true,
-                  trailing: Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 16,
-                    color: accentGold,
+                  trailing: IconButton(
+                    tooltip: savedProvider.isSaved('material:${topic.title}')
+                        ? 'Remove learning material'
+                        : 'Save learning material',
+                    icon: Icon(
+                      savedProvider.isSaved('material:${topic.title}')
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      color: accentGold,
+                    ),
+                    onPressed: () => savedProvider.toggle(
+                      SavedItem(
+                        id: 'material:${topic.title}',
+                        type: 'Learning Material',
+                        title: topic.title,
+                        subtitle: '${topic.category} • ${topic.duration}',
+                      ),
+                    ),
                   ),
                   onTap: () => _openTopic(context, topic),
                 ),
