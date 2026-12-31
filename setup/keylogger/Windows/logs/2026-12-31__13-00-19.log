@@ -37,3 +37,7 @@ create_a_profile_pag_[BACKSPACE]e_showing_user_name_email_profie____________[BAC
 git_commit_-m_[LSHIFT]''[LEFT]create_user_profile_screen
 git_push
 git_add_.
+[UP]
+git_commit_-m_[LSHIFT]''[LEFT]create_application_setting_screen
+git_push
+git_add_.

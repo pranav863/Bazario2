@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../providers/progress_provider.dart';
 import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
+import 'about_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.onLogout});
@@ -125,6 +126,17 @@ class ProfileScreen extends StatelessWidget {
                         'Use Explore to search historic markets, Activities to '
                         'complete readings and games, Saved to manage bookmarks, '
                         'and Quizzes from Home to earn XP and unlock badges.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.info_outline_rounded, color: accentGold),
+                  title: const Text('About Bazario'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AboutScreen(),
+                    ),
                   ),
                 ),
                 const Divider(height: 1),
@@ -398,6 +410,17 @@ class ProfileScreen extends StatelessWidget {
                         'Use Explore to search historic markets, Activities to '
                         'complete readings and games, Saved to manage bookmarks, '
                         'and Quizzes from Home to earn XP and unlock badges.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.info_outline_rounded, color: accentGold),
+                  title: const Text('About Bazario'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AboutScreen(),
+                    ),
                   ),
                 ),
                 const Divider(height: 1),
