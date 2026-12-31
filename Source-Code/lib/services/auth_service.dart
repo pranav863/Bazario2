@@ -101,6 +101,30 @@ class AuthService {
     return null;
   }
 
+  Future<AppUser?> updateProfile({
+    required String email,
+    required String name,
+    required String phone,
+  }) async {
+    final users = await _loadUsers();
+    final normalizedEmail = email.trim().toLowerCase();
+    final index = users.indexWhere(
+      (u) => u.email.toLowerCase() == normalizedEmail,
+    );
+    if (index < 0) return null;
+
+    final existing = users[index];
+    final updated = AppUser(
+      name: name.trim(),
+      email: existing.email,
+      phone: phone.trim(),
+      password: existing.password,
+    );
+    users[index] = updated;
+    await _saveUsers(users);
+    return updated;
+  }
+
   Future<void> logout() async {
     await storage.remove(_sessionKey);
   }

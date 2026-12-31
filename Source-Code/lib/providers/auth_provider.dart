@@ -82,6 +82,25 @@ class AuthProvider extends ChangeNotifier {
     return result.success;
   }
 
+  Future<bool> updateProfile({
+    required String name,
+    required String phone,
+  }) async {
+    final user = _currentUser;
+    if (user == null) return false;
+    final updated = await _authService.updateProfile(
+      email: user.email,
+      name: name,
+      phone: phone,
+    );
+    if (updated != null) {
+      _currentUser = updated;
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
   Future<void> logout() async {
     await _authService.logout();
     _currentUser = null;
