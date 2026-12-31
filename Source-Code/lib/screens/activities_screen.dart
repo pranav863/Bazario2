@@ -2,9 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/heritage_content.dart';
 import '../theme/app_theme.dart';
+import 'interactive_activities_screen.dart';
 
 class ActivitiesScreen extends StatelessWidget {
   const ActivitiesScreen({super.key});
+
+  void _openInteractive(BuildContext context, InteractiveActivityType type) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => InteractiveActivityScreen(type: type),
+      ),
+    );
+  }
 
   void _openTopic(BuildContext context, HeritageTopic topic) {
     final theme = Theme.of(context);
@@ -86,39 +95,111 @@ class ActivitiesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Activities & Learning')),
-      body: ListView.separated(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        itemCount: HeritageContent.topics.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final topic = HeritageContent.topics[index];
-          return Card(
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              leading: CircleAvatar(
-                radius: 24,
-                backgroundColor:
-                    theme.colorScheme.primary.withValues(alpha: 0.14),
-                child: Icon(topic.icon, color: theme.colorScheme.primary),
-              ),
-              title: Text(topic.title, style: theme.textTheme.titleMedium),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${topic.category} • ${topic.duration}\n${topic.summary}',
+        children: [
+          Text('Interactive Activities', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          _InteractiveCard(
+            title: 'Identify Traditional Products',
+            subtitle: 'Read clues and guess historic spices & textiles',
+            icon: Icons.quiz_rounded,
+            accentGold: accentGold,
+            onTap: () => _openInteractive(
+              context,
+              InteractiveActivityType.identifyProducts,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _InteractiveCard(
+            title: 'Match Market Items',
+            subtitle: 'Pair goods and tools with their historic markets',
+            icon: Icons.link_rounded,
+            accentGold: accentGold,
+            onTap: () => _openInteractive(
+              context,
+              InteractiveActivityType.matchItems,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _InteractiveCard(
+            title: 'Discover Trading Practices',
+            subtitle: 'Tap cards to reveal barter, hundis & sea routes',
+            icon: Icons.handshake_rounded,
+            accentGold: accentGold,
+            onTap: () => _openInteractive(
+              context,
+              InteractiveActivityType.tradingPractices,
+            ),
+          ),
+          const SizedBox(height: 22),
+          Text('Heritage Readings', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          ...HeritageContent.topics.map(
+            (topic) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Card(
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  leading: CircleAvatar(
+                    radius: 24,
+                    backgroundColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.14),
+                    child: Icon(topic.icon, color: theme.colorScheme.primary),
+                  ),
+                  title: Text(topic.title, style: theme.textTheme.titleMedium),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      '${topic.category} • ${topic.duration}\n${topic.summary}',
+                    ),
+                  ),
+                  isThreeLine: true,
+                  trailing: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                    color: accentGold,
+                  ),
+                  onTap: () => _openTopic(context, topic),
                 ),
               ),
-              isThreeLine: true,
-              trailing: Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 16,
-                color: accentGold,
-              ),
-              onTap: () => _openTopic(context, topic),
             ),
-          );
-        },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InteractiveCard extends StatelessWidget {
+  const _InteractiveCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.accentGold,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color accentGold;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: accentGold.withValues(alpha: 0.2),
+          child: Icon(icon, color: accentGold),
+        ),
+        title: Text(title, style: theme.textTheme.titleMedium),
+        subtitle: Text(subtitle),
+        trailing: Icon(Icons.play_arrow_rounded, color: accentGold),
+        onTap: onTap,
       ),
     );
   }
