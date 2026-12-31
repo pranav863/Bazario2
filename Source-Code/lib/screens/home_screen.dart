@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
+import 'quiz_screen.dart';
 
 class _MarketHighlight {
   const _MarketHighlight({
@@ -348,8 +349,10 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       ElevatedButton(
                         onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Starting "${quiz.title}"...')),
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => QuizScreen(title: quiz.title),
+                            ),
                           );
                         },
                         child: const Text('Start'),
