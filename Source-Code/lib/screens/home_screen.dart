@@ -5,6 +5,7 @@ import '../core/constants.dart';
 import '../providers/auth_provider.dart';
 import '../providers/progress_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/heritage_widgets.dart';
 import 'quiz_screen.dart';
 
 class _MarketHighlight {
@@ -135,50 +136,68 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          // Welcome Banner
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [HeritageColors.green, HeritageColors.brown],
+      body: HeritageResponsiveContainer(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            // Welcome Banner with subtle ornamental arch illustration
+            HeritageEntrance(
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [HeritageColors.green, HeritageColors.brown],
+                  ),
+                  border: Border.all(color: HeritageColors.gold, width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: HeritageColors.brown.withValues(alpha: 0.18),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(child: HeritageArchPattern()),
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'HERITAGE DASHBOARD',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: HeritageColors.goldLight,
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Welcome back, $userName',
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: HeritageColors.cream,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            AppConstants.appTagline,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: HeritageColors.goldLight,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              border: Border.all(color: HeritageColors.gold, width: 1.2),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'HERITAGE DASHBOARD',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: HeritageColors.goldLight,
-                    letterSpacing: 1.6,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Welcome back, $userName',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: HeritageColors.cream,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  AppConstants.appTagline,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: HeritageColors.goldLight,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: 16),
 
           // User Progress Card
@@ -382,6 +401,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

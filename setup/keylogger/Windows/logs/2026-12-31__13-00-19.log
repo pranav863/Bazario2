@@ -41,3 +41,8 @@ git_add_.
 git_commit_-m_[LSHIFT]''[LEFT]create_application_setting_screen
 git_push
 git_add_.
+[UP]
+git_commit_-m_[LSHIFT]''[LEFT]create_abou_bazario_page
+
+git_push
+git_add_.
