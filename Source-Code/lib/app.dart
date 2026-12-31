@@ -6,12 +6,13 @@ import 'providers/cart_provider.dart';
 import 'screens/cart_screen.dart';
 import 'screens/categories_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
-enum _AppStage { splash, onboarding, main }
+enum _AppStage { splash, onboarding, login, main }
 
 class BazarioApp extends StatefulWidget {
   const BazarioApp({super.key});
@@ -71,7 +72,11 @@ class _BazarioAppState extends State<BazarioApp> {
         ),
       _AppStage.onboarding => OnboardingScreen(
           key: const ValueKey('onboarding'),
-          onFinished: () => setState(() => _stage = _AppStage.main),
+          onFinished: () => setState(() => _stage = _AppStage.login),
+        ),
+      _AppStage.login => LoginScreen(
+          key: const ValueKey('login'),
+          onLoginSuccess: () => setState(() => _stage = _AppStage.main),
         ),
       _AppStage.main => KeyedSubtree(
           key: const ValueKey('main'),
