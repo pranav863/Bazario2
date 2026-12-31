@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/achievements.dart';
 import '../providers/auth_provider.dart';
 import '../providers/progress_provider.dart';
+import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -65,6 +66,102 @@ class ProfileScreen extends StatelessWidget {
             },
             child: const Text('Save'),
           ),
+          const SizedBox(height: 20),
+          Text('Settings & Support', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: Icon(
+                    settings.isDarkMode
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
+                    color: accentGold,
+                  ),
+                  title: Text(
+                    settings.isDarkMode ? 'Dark Mode' : 'Light Mode',
+                  ),
+                  subtitle: const Text('Switch between light and dark theme'),
+                  value: settings.isDarkMode,
+                  onChanged: settings.setDarkMode,
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: Icon(
+                    Icons.notifications_outlined,
+                    color: accentGold,
+                  ),
+                  title: const Text('Notifications'),
+                  subtitle:
+                      const Text('Daily market stories & quiz reminders'),
+                  value: settings.notificationsEnabled,
+                  onChanged: settings.setNotificationsEnabled,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.privacy_tip_outlined, color: accentGold),
+                  title: const Text('Privacy Information'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () => _showInfoDialog(
+                    context,
+                    title: 'Privacy Information',
+                    content:
+                        'Bazario runs as a local offline demonstration app. '
+                        'Your account details, saved items, and learning progress '
+                        'are stored only on your device using SharedPreferences '
+                        'and are never sent to external servers.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.help_outline_rounded, color: accentGold),
+                  title: const Text('Help & Support'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () => _showInfoDialog(
+                    context,
+                    title: 'Help & Support',
+                    content:
+                        'Use Explore to search historic markets, Activities to '
+                        'complete readings and games, Saved to manage bookmarks, '
+                        'and Quizzes from Home to earn XP and unlock badges.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.logout_rounded,
+                    color: theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    'Logout',
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  onTap: onLogout,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showInfoDialog(
+    BuildContext context, {
+    required String title,
+    required String content,
+  }) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(content),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );
@@ -77,6 +174,7 @@ class ProfileScreen extends StatelessWidget {
     final accentGold = isDark ? HeritageColors.darkGold : HeritageColors.gold;
     final user = context.watch<AuthProvider>().currentUser;
     final progress = context.watch<ProgressProvider>();
+    final settings = context.watch<SettingsProvider>();
 
     final unlockedCount = AchievementsCatalog.badges
         .where((b) => b.isUnlocked(progress))
@@ -241,6 +339,82 @@ class ProfileScreen extends StatelessWidget {
               ),
             );
           }),
+          const SizedBox(height: 20),
+          Text('Settings & Support', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Card(
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: Icon(
+                    settings.isDarkMode
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
+                    color: accentGold,
+                  ),
+                  title: Text(
+                    settings.isDarkMode ? 'Dark Mode' : 'Light Mode',
+                  ),
+                  subtitle: const Text('Switch between light and dark theme'),
+                  value: settings.isDarkMode,
+                  onChanged: settings.setDarkMode,
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: Icon(
+                    Icons.notifications_outlined,
+                    color: accentGold,
+                  ),
+                  title: const Text('Notifications'),
+                  subtitle:
+                      const Text('Daily market stories & quiz reminders'),
+                  value: settings.notificationsEnabled,
+                  onChanged: settings.setNotificationsEnabled,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.privacy_tip_outlined, color: accentGold),
+                  title: const Text('Privacy Information'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () => _showInfoDialog(
+                    context,
+                    title: 'Privacy Information',
+                    content:
+                        'Bazario runs as a local offline demonstration app. '
+                        'Your account details, saved items, and learning progress '
+                        'are stored only on your device using SharedPreferences '
+                        'and are never sent to external servers.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.help_outline_rounded, color: accentGold),
+                  title: const Text('Help & Support'),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  onTap: () => _showInfoDialog(
+                    context,
+                    title: 'Help & Support',
+                    content:
+                        'Use Explore to search historic markets, Activities to '
+                        'complete readings and games, Saved to manage bookmarks, '
+                        'and Quizzes from Home to earn XP and unlock badges.',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(
+                    Icons.logout_rounded,
+                    color: theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    'Logout',
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  onTap: onLogout,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

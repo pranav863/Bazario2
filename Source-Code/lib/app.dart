@@ -6,6 +6,7 @@ import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/progress_provider.dart';
 import 'providers/saved_provider.dart';
+import 'providers/settings_provider.dart';
 import 'screens/activities_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
@@ -26,8 +27,8 @@ class BazarioApp extends StatefulWidget {
 }
 
 class _BazarioAppState extends State<BazarioApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
   late final AuthProvider _authProvider;
+  late final SettingsProvider _settingsProvider;
   _AppStage _stage = _AppStage.splash;
   int _selectedIndex = 0;
 
@@ -35,6 +36,7 @@ class _BazarioAppState extends State<BazarioApp> {
   void initState() {
     super.initState();
     _authProvider = AuthProvider()..init();
+    _settingsProvider = SettingsProvider()..load();
   }
 
   void _onSplashFinished() {
@@ -67,6 +69,7 @@ class _BazarioAppState extends State<BazarioApp> {
   @override
   void dispose() {
     _authProvider.dispose();
+    _settingsProvider.dispose();
     super.dispose();
   }
 
@@ -139,17 +142,20 @@ class _BazarioAppState extends State<BazarioApp> {
         ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProvider(create: (_) => SavedProvider()..load()),
         ChangeNotifierProvider(create: (_) => ProgressProvider()..load()),
+        ChangeNotifierProvider.value(value: _settingsProvider),
         ChangeNotifierProvider.value(value: _authProvider),
       ],
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: _themeMode,
-        home: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 500),
-          child: currentScreen,
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, _) => MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: settings.themeMode,
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 500),
+            child: currentScreen,
+          ),
         ),
       ),
     );
