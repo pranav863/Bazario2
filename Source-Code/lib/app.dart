@@ -1,48 +1,70 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'core/constants.dart';
+import 'providers/cart_provider.dart';
+import 'screens/cart_screen.dart';
+import 'screens/categories_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class BazarioApp extends StatefulWidget {
+  const BazarioApp({super.key});
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<BazarioApp> createState() => _BazarioAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
+class _BazarioAppState extends State<BazarioApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
+      HomeScreen(onExploreCategories: () => setState(() => _selectedIndex = 1)),
+      const CategoriesScreen(),
+      const CartScreen(),
+      const ProfileScreen(),
     ];
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
+    return ChangeNotifierProvider(
+      create: (_) => CartProvider(),
+      child: MaterialApp(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: _themeMode,
+        home: Scaffold(
+          body: IndexedStack(index: _selectedIndex, children: destinations),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.storefront_outlined),
+                selectedIcon: Icon(Icons.storefront),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.category_outlined),
+                selectedIcon: Icon(Icons.category),
+                label: 'Categories',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.shopping_bag_outlined),
+                selectedIcon: Icon(Icons.shopping_bag),
+                label: 'Cart',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Profile',
+              ),
+            ],
+          ),
         ),
       ),
     );
