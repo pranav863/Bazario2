@@ -113,7 +113,15 @@ class _QuizScreenState extends State<QuizScreen> {
     if (_submitted) {
       final score = _score;
       final total = _questions.length;
+      final wrong = total - score;
       final percent = (score / total * 100).round();
+      final performanceMessage = percent == 100
+          ? 'Master Historian! You got every question right!'
+          : percent >= 80
+              ? 'Outstanding knowledge of historic market life!'
+              : percent >= 50
+                  ? 'Great effort! Review the answers below to learn more.'
+                  : 'Keep exploring the heritage readings and try again.';
 
       return Scaffold(
         appBar: AppBar(title: Text(widget.title)),
@@ -129,23 +137,38 @@ class _QuizScreenState extends State<QuizScreen> {
                         size: 64, color: accentGold),
                     const SizedBox(height: 12),
                     Text('Quiz Complete!', style: theme.textTheme.headlineMedium),
-                    const SizedBox(height: 8),
-                    Text(
-                      '$score / $total correct ($percent%)',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _ResultStat(
+                          label: 'Score',
+                          value: '$score/$total',
+                          color: accentGold,
+                        ),
+                        _ResultStat(
+                          label: 'Correct',
+                          value: '$score',
+                          color: theme.colorScheme.primary,
+                        ),
+                        _ResultStat(
+                          label: 'Wrong',
+                          value: '$wrong',
+                          color: theme.colorScheme.error,
+                        ),
+                        _ResultStat(
+                          label: 'Percent',
+                          value: '$percent%',
+                          color: theme.colorScheme.primary,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 14),
                     Text(
-                      percent >= 80
-                          ? 'Outstanding knowledge of historic market life!'
-                          : percent >= 50
-                              ? 'Great effort! Review the answers below to learn more.'
-                              : 'Keep exploring the heritage readings and try again.',
+                      performanceMessage,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -379,6 +402,41 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ResultStat extends StatelessWidget {
+  const _ResultStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Text(
+          value,
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }
