@@ -1,88 +1,396 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../core/constants.dart';
+import '../providers/auth_provider.dart';
 import '../theme/app_theme.dart';
+
+class _MarketHighlight {
+  const _MarketHighlight({
+    required this.name,
+    required this.location,
+    required this.era,
+    required this.icon,
+  });
+
+  final String name;
+  final String location;
+  final String era;
+  final IconData icon;
+}
+
+class _ActivityItem {
+  const _ActivityItem({
+    required this.title,
+    required this.subtitle,
+    required this.duration,
+    required this.icon,
+    required this.completed,
+  });
+
+  final String title;
+  final String subtitle;
+  final String duration;
+  final IconData icon;
+  final bool completed;
+}
+
+class _QuizItem {
+  const _QuizItem({
+    required this.title,
+    required this.questions,
+    required this.points,
+    required this.difficulty,
+  });
+
+  final String title;
+  final int questions;
+  final int points;
+  final String difficulty;
+}
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onExploreCategories});
 
   final VoidCallback onExploreCategories;
 
+  static const List<_MarketHighlight> _highlights = [
+    _MarketHighlight(
+      name: 'Grand Spice Bazaar',
+      location: 'Old Quarter',
+      era: '16th Century',
+      icon: Icons.temple_hindu_rounded,
+    ),
+    _MarketHighlight(
+      name: 'Silk Weavers Souk',
+      location: 'Eastern Gate',
+      era: '14th Century',
+      icon: Icons.texture_rounded,
+    ),
+    _MarketHighlight(
+      name: 'Copper & Brass Alley',
+      location: 'Heritage Square',
+      era: '18th Century',
+      icon: Icons.handyman_rounded,
+    ),
+  ];
+
+  static const List<_ActivityItem> _activities = [
+    _ActivityItem(
+      title: 'Origins of Barter Trade',
+      subtitle: 'Story module • Ancient exchange routes',
+      duration: '5 min',
+      icon: Icons.auto_stories_rounded,
+      completed: true,
+    ),
+    _ActivityItem(
+      title: 'Mapping the Spice Trail',
+      subtitle: 'Interactive guide • Maritime & land links',
+      duration: '8 min',
+      icon: Icons.map_rounded,
+      completed: false,
+    ),
+    _ActivityItem(
+      title: 'Artisan Guilds & Crafts',
+      subtitle: 'Reading • Textiles, pottery & metalwork',
+      duration: '6 min',
+      icon: Icons.workspace_premium_rounded,
+      completed: false,
+    ),
+  ];
+
+  static const List<_QuizItem> _quizzes = [
+    _QuizItem(
+      title: 'Historic Market Trivia',
+      questions: 8,
+      points: 120,
+      difficulty: 'Beginner',
+    ),
+    _QuizItem(
+      title: 'Traditional Trading Terms',
+      questions: 10,
+      points: 180,
+      difficulty: 'Intermediate',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final accentGold = isDark ? HeritageColors.darkGold : HeritageColors.gold;
+    final userName = context.watch<AuthProvider>().currentUser?.name ?? 'Explorer';
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppConstants.appName),
         actions: [
           IconButton(
-            tooltip: 'Featured',
+            tooltip: 'Explore',
             onPressed: onExploreCategories,
-            icon: Icon(Icons.auto_awesome_rounded, color: accentGold),
+            icon: Icon(Icons.explore_rounded, color: accentGold),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
+          // Welcome Banner
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [HeritageColors.green, HeritageColors.brown],
+              ),
+              border: Border.all(color: HeritageColors.gold, width: 1.2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'HERITAGE DASHBOARD',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: HeritageColors.goldLight,
+                    letterSpacing: 1.6,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Welcome back, $userName',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: HeritageColors.cream,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  AppConstants.appTagline,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: HeritageColors.goldLight,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // User Progress Card
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.storefront_rounded, color: accentGold, size: 28),
-                      const SizedBox(width: 10),
-                      Text(
-                        'ARTISAN MARKETPLACE',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: accentGold,
-                          letterSpacing: 1.4,
-                        ),
+                      Icon(Icons.trending_up_rounded, color: accentGold),
+                      const SizedBox(width: 8),
+                      Text('Your Progress', style: theme.textTheme.titleMedium),
+                      const Spacer(),
+                      Chip(
+                        label: const Text('Level 2'),
+                        side: BorderSide(color: accentGold),
+                        visualDensity: VisualDensity.compact,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Welcome to ${AppConstants.appName}',
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Curated heritage goods, timeless essentials, and effortless shopping crafted with warmth.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      height: 1.5,
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: 0.42,
+                      minHeight: 10,
+                      backgroundColor: accentGold.withValues(alpha: 0.2),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        theme.colorScheme.primary,
+                      ),
                     ),
                   ),
-                  const Divider(),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      FilledButton.icon(
-                        onPressed: onExploreCategories,
-                        icon: const Icon(Icons.explore_rounded),
-                        label: const Text('Explore Categories'),
-                      ),
-                      ElevatedButton.icon(
-                        onPressed: onExploreCategories,
-                        icon: const Icon(Icons.workspace_premium_rounded),
-                        label: const Text('Signature Picks'),
-                      ),
+                      _ProgressStat(label: 'Stories', value: '3 / 8'),
+                      _ProgressStat(label: 'Quizzes', value: '1 / 4'),
+                      _ProgressStat(label: 'Points', value: '240 XP'),
                     ],
                   ),
                 ],
               ),
             ),
           ),
+          const SizedBox(height: 20),
+
+          // Historic Market Highlights
+          Row(
+            children: [
+              Text('Historic Market Highlights', style: theme.textTheme.titleLarge),
+              const Spacer(),
+              TextButton(
+                onPressed: onExploreCategories,
+                child: const Text('See All'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 152,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _highlights.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                final market = _highlights[index];
+                return SizedBox(
+                  width: 210,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(market.icon, color: accentGold, size: 30),
+                          const Spacer(),
+                          Text(
+                            market.name,
+                            style: theme.textTheme.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${market.location} • ${market.era}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Learning Activities
+          Text('Learning Activities', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          ..._activities.map(
+            (activity) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.14),
+                    child: Icon(
+                      activity.icon,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  title: Text(activity.title, style: theme.textTheme.titleMedium),
+                  subtitle: Text('${activity.subtitle} • ${activity.duration}'),
+                  trailing: Icon(
+                    activity.completed
+                        ? Icons.check_circle_rounded
+                        : Icons.play_circle_outline_rounded,
+                    color: activity.completed
+                        ? theme.colorScheme.primary
+                        : accentGold,
+                  ),
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Opening "${activity.title}"...')),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Quizzes Section
+          Text('Quizzes & Challenges', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          ..._quizzes.map(
+            (quiz) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Icon(Icons.quiz_rounded, color: accentGold, size: 32),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(quiz.title, style: theme.textTheme.titleMedium),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${quiz.questions} questions • ${quiz.difficulty} • ${quiz.points} XP',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Starting "${quiz.title}"...')),
+                          );
+                        },
+                        child: const Text('Start'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _ProgressStat extends StatelessWidget {
+  const _ProgressStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
+        ),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }
