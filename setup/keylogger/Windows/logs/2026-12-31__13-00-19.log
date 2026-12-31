@@ -47,3 +47,6 @@ git_commit_-m_[LSHIFT]''[LEFT]create_abou_bazario_page
 git_push
 git_add_.
 [UP]
+git_commit_-m_[LSHIFT]''[LEFT]in[BACKSPACE]mprove_bazario_application_ui
+git_push
+git_add_.
